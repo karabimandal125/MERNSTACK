@@ -2,7 +2,7 @@
 
 import axios from "axios"
 
-const api = axios.create({
+export const api = axios.create({
   baseURL: "/api",
   headers: { "Content-Type": "application/json" },
 })
@@ -18,14 +18,7 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Normalize errors
-api.interceptors.response.use(
-  (res) => res,
-  (error) => {
-    const message =
-      error.response?.data?.error || error.message || "Something went wrong. Please try again."
-    return Promise.reject(new Error(message))
-  },
-)
+// SWR fetcher that unwraps the standard { success, data } envelope
+export const swrFetcher = (url: string) => api.get(url).then((res) => res.data.data)
 
 export default api
